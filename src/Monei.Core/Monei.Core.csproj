@@ -7,7 +7,6 @@
   <ItemGroup>
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <PackageReference Include="MongoDB.Driver" />
   </ItemGroup>
 
 </Project>

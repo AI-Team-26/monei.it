@@ -1,9 +1,6 @@
 # TODO
 
 ## Backlog
-- Feature 12 [feat/12_desktop_sql_wiring] Point the desktop app at SQL Server and remove the Mongo code:
-  DI in `App.xaml.cs`, connection string in `appsettings.json` (`Server=localhost,1433;Database=monei;...`),
-  delete `MongoRepository` and `MongoDbSettings`. Needs Feature 11.2.
 - Feature 13 [feat/13_remove_mongodb] Remove MongoDB leftovers: `MongoDB.Driver` version in `Directory.Packages.props`
   (only after Feature 12) and `mongo-data/` in `.gitignore`. Compose service and `.env.example` are already cleaned.
 - Bug 20 [fix/20_user_passwords] When the User entity lands, store its password hashed like Account.Password (Argon2id PHC string)
@@ -11,6 +8,7 @@
   Run VerifyPassword off the UI thread (~1 s per hash at current parameters) and add minimum password rules.
 
 ## Done
+- Feature 12 [feat/12_desktop_sql_wiring] Desktop app wired to SQL Server via `appsettings.json`; `MongoRepository` and `MongoDbSettings` deleted.
 - Bug 16 [fix/16_plaintext_passwords] `Account.Password` now hashed with Argon2id (self-describing PHC string, random salt). Migration path: SQL script widens column to nvarchar(128), blanks old plain text, marks rows for password reset.
 - Bug 17 [fix/17_ef_smoke_test] Integration tests for the EF model (schema check against the real `Registry` table) and `GetByDateRangeAsync`, against the local SQL Server.
 - Bug 19 [fix/19_startupuri] `App.xaml` used `StartupUri`, which requires a default `MainWindow` constructor; the window is now created via DI in `OnStartup`.
