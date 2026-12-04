@@ -58,9 +58,6 @@ sqlcmd -S localhost,1433 -U sa -P monei-Local-Password-1 -d monei -b -i docs/sql
 ```
 The `-b` flag makes `sqlcmd` exit non-zero on error; running it in SSMS works just as well.
 
-The code still contains the MongoDB repository and wiring written before this decision.
-Replacing it with SQL Server data access is tracked in `TODO.md` (Features 11 and 12).
-
 The desktop app connects to this local database. `docker-compose.yml` is there to raise the
 database on the local machine only: it is not a server deployment and nothing is hosted remotely.
 

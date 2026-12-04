@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using MongoDB.Driver;
 using Monei.Core.Configuration;
 using Monei.Core.Data;
 using Monei.Core.Repositories;
@@ -38,24 +37,12 @@ public partial class App : Application
             });
     }
 
-    private static void ConfigureServices(IServiceCollection services, IConfiguration? configuration = null)
+    private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        if (configuration != null)
-        {
-            services.Configure<MongoDbSettings>(configuration.GetSection(MongoDbSettings.SectionName));
+        var sqlServerSettings = configuration.GetSection(SqlServerSettings.SectionName).Get<SqlServerSettings>()
+            ?? new SqlServerSettings();
 
-            var mongoSettings = configuration.GetSection(MongoDbSettings.SectionName).Get<MongoDbSettings>()
-                ?? new MongoDbSettings();
-
-            services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoSettings.ConnectionString));
-            services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongoSettings.DatabaseName));
-
-            var sqlServerSettings = configuration.GetSection(SqlServerSettings.SectionName).Get<SqlServerSettings>()
-                ?? new SqlServerSettings();
-
-            // The connection string is empty until the "SqlServer" section is added to appsettings.json.
-            services.AddSingleton(_ => new MoneiDbContext(sqlServerSettings.ConnectionString));
-        }
+        services.AddSingleton(_ => new MoneiDbContext(sqlServerSettings.ConnectionString));
 
         services.AddTransient<RegistryEntryRepository>();
         services.AddTransient<MainWindow>();
