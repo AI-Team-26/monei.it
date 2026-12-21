@@ -44,7 +44,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        if (StartDate.Date > EndDate.Date)
+        if (!DateRange.IsValid(StartDate, EndDate))
         {
             StatusText = "Start date must be on or before end date.";
             return;
@@ -53,15 +53,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            // The Date column is a plain date, so include the whole end day.
-            var start = StartDate.Date;
-            var end = EndDate.Date.AddDays(1).AddTicks(-1);
-            var loadedEntries = await registryEntries.GetByDateRangeAsync(start, end);
+            var range = DateRange.Normalize(StartDate, EndDate);
+            var loadedEntries = await registryEntries.GetByDateRangeAsync(range.Start, range.End);
             var loadedCategories = await categories.GetAllAsync();
 
             Entries = new ObservableCollection<RegistryEntryListItem>(
                 RegistryEntryListItem.CreateList(loadedEntries, loadedCategories));
-            StatusText = $"{Entries.Count} entries from {start:yyyy-MM-dd} to {EndDate:yyyy-MM-dd}.";
+            StatusText = $"{Entries.Count} entries from {range.Start:yyyy-MM-dd} to {EndDate:yyyy-MM-dd}.";
         }
         catch (Exception ex)
         {

@@ -34,7 +34,7 @@
                   IsReadOnly="True">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat={}{0:yyyy-MM-dd}}" Width="110" />
-                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="110" />
+                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N5}}" Width="110" />
                 <DataGridTextColumn Header="Operation type" Binding="{Binding OperationTypeText}" Width="130" />
                 <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="180" />
                 <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*" />
