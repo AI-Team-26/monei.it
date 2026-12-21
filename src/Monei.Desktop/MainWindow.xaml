@@ -9,6 +9,7 @@
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -19,21 +20,30 @@
                    FontWeight="SemiBold"
                    Margin="0,0,0,16" />
 
-        <Border Grid.Row="1"
-                BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
-                BorderThickness="1"
-                CornerRadius="4"
-                Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
-            <TextBlock Text="Content area - replace with your views"
-                       VerticalAlignment="Center"
-                       HorizontalAlignment="Center"
-                       Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
-                       FontSize="16" />
-        </Border>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <DatePicker SelectedDate="{Binding StartDate}" />
+            <TextBlock Text="To" VerticalAlignment="Center" Margin="16,0,6,0" />
+            <DatePicker SelectedDate="{Binding EndDate}" />
+            <Button Content="Load" Command="{Binding LoadCommand}" Margin="16,0,0,0" Padding="12,4" />
+        </StackPanel>
 
-        <StatusBar Grid.Row="2" Margin="0,16,0,0">
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Entries}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat={}{0:yyyy-MM-dd}}" Width="110" />
+                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="110" />
+                <DataGridTextColumn Header="Operation type" Binding="{Binding OperationTypeText}" Width="130" />
+                <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="180" />
+                <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StatusBar Grid.Row="3" Margin="0,16,0,0">
             <StatusBarItem>
-                <TextBlock x:Name="StatusText" Text="Ready" />
+                <TextBlock Text="{Binding StatusText}" />
             </StatusBarItem>
             <Separator />
             <StatusBarItem HorizontalAlignment="Right">

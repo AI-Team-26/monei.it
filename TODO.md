@@ -4,11 +4,11 @@
 - Bug 20 [fix/20_user_passwords] When the User entity lands, store its password hashed like Account.Password (Argon2id PHC string)
 - Feature 21 [feat/21_password_reset_flow] Login-time password reset flow using Account.PasswordResetRequired: force a new password when it is 1, clear it after the user sets one.
   Run VerifyPassword off the UI thread (~1 s per hash at current parameters) and add minimum password rules.
-- Feature 22 [feat/22_registry_list] First real screen: list registry entries by date range in MainWindow, using the existing `GetByDateRangeAsync`. Pick a date range, show date, amount, operation type, category and note.
 - Feature 23 [feat/23_registry_add_edit] Add and edit a registry entry from the UI: create and update through `RegistryEntryRepository`, with category/subcategory selection and basic validation (amount, date, operation type).
 - Docs 24 [docs/24_login_requirements] Write down the decisions needed before Feature 21: how a flagged user enters with no stored password, minimum password rules, who saves the new password, and how verification runs off the UI thread. No code yet.
 
 ## Done
+- Feature 22 [feat/22_registry_list] First real screen: date-range list in MainWindow via `GetByDateRangeAsync`, showing date, amount, operation type, category and note.
 - Feature 13 [feat/13_remove_mongodb] Removed the last MongoDB leftover: the `MongoDB.Driver` version entry (`.gitignore` was already clean).
 - Feature 12 [feat/12_desktop_sql_wiring] Desktop app wired to SQL Server via `appsettings.json`; `MongoRepository` and `MongoDbSettings` deleted.
 - Bug 16 [fix/16_plaintext_passwords] `Account.Password` now hashed with Argon2id (self-describing PHC string, random salt). Migration path: SQL script widens column to nvarchar(128), blanks old plain text, marks rows for password reset.

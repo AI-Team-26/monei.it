@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Monei.Core.Repositories;
 
-public sealed class RegistryEntryRepository : IRepository<RegistryEntry, int>
+public sealed class RegistryEntryRepository : IRegistryEntryRepository
 {
     private readonly MoneiDbContext context;
 
