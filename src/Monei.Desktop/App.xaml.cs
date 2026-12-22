@@ -48,6 +48,7 @@ public partial class App : Application
 
         services.AddTransient<IRegistryEntryRepository, RegistryEntryRepository>();
         services.AddTransient<IRepository<Category, int>, CategoryRepository>();
+        services.AddTransient<IRepository<Subcategory, int>, SubcategoryRepository>();
         services.AddTransient<MainWindow>();
         services.AddTransient<MainWindowViewModel>();
     }

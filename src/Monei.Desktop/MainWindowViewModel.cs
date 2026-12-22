@@ -11,6 +11,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly IRegistryEntryRepository registryEntries;
     private readonly IRepository<Category, int> categories;
+    private readonly IRepository<Subcategory, int> subcategories;
 
     [ObservableProperty]
     private DateTime _startDate = new(DateTime.Today.Year, DateTime.Today.Month, 1);
@@ -27,10 +28,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _statusText = "Ready";
 
-    public MainWindowViewModel(IRegistryEntryRepository registryEntries, IRepository<Category, int> categories)
+    public MainWindowViewModel(
+        IRegistryEntryRepository registryEntries,
+        IRepository<Category, int> categories,
+        IRepository<Subcategory, int> subcategories)
     {
         this.registryEntries = registryEntries;
         this.categories = categories;
+        this.subcategories = subcategories;
 
         // First screen: show the current month without waiting for a click.
         _ = LoadAsync();
@@ -56,9 +61,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             var range = DateRange.NormalizeForSqlQuery(StartDate, EndDate);
             var loadedEntries = await registryEntries.GetByDateRangeAsync(range.Start, range.End);
             var loadedCategories = await categories.GetAllAsync();
+            var loadedSubcategories = await subcategories.GetAllAsync();
 
             Entries = new ObservableCollection<RegistryEntryListItem>(
-                RegistryEntryListItem.CreateList(loadedEntries, loadedCategories));
+                RegistryEntryListItem.CreateList(loadedEntries, loadedCategories, loadedSubcategories));
             StatusText = $"{Entries.Count} entries from {range.Start:yyyy-MM-dd} to {EndDate:yyyy-MM-dd}.";
         }
         catch (Exception ex)

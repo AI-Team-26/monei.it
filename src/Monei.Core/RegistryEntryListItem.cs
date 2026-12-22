@@ -9,13 +9,16 @@ public sealed record RegistryEntryListItem(
     decimal Amount,
     string OperationTypeText,
     string CategoryName,
+    string SubCategoryName,
     string Note)
 {
     public static IReadOnlyList<RegistryEntryListItem> CreateList(
         IEnumerable<RegistryEntry> entries,
-        IEnumerable<Category> categories)
+        IEnumerable<Category> categories,
+        IEnumerable<Subcategory> subcategories = null!)
     {
         var namesById = categories.ToDictionary(category => category.Id, category => category.Name);
+        var subNamesById = (subcategories ?? []).ToDictionary(subcategory => subcategory.Id, subcategory => subcategory.Name);
 
         return entries
             .OrderByDescending(entry => entry.Date)
@@ -25,9 +28,15 @@ public sealed record RegistryEntryListItem(
                 entry.Amount,
                 DescribeOperationType(entry.OperationType),
                 namesById.TryGetValue(entry.CategoryId, out var name) ? name : $"Category {entry.CategoryId}",
+                ResolveSubCategoryName(entry.SubCategoryId, subNamesById),
                 entry.Note ?? string.Empty))
             .ToList();
     }
+
+    private static string ResolveSubCategoryName(int? subCategoryId, IReadOnlyDictionary<int, string> subNamesById)
+        => subCategoryId is null
+            ? string.Empty
+            : subNamesById.TryGetValue(subCategoryId.Value, out var name) ? name : $"Subcategory {subCategoryId.Value}";
 
     private static string DescribeOperationType(short operationType) => operationType switch
     {

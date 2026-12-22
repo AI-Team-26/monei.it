@@ -47,6 +47,7 @@
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding Entries}"
                   AutoGenerateColumns="False"
+                  AlternatingRowBackground="#FFF2F2F2"
                   IsReadOnly="True"
                   Style="{StaticResource EntriesGridStyle}">
             <DataGrid.Columns>
@@ -54,6 +55,7 @@
                 <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="110" />
                 <DataGridTextColumn Header="Operation type" Binding="{Binding OperationTypeText}" Width="130" />
                 <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="180" />
+                <DataGridTextColumn Header="Subcategory" Binding="{Binding SubCategoryName}" Width="180" />
                 <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*" />
             </DataGrid.Columns>
         </DataGrid>
