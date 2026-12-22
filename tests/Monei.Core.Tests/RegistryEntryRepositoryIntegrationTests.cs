@@ -105,6 +105,58 @@ public class RegistryEntryRepositoryIntegrationTests
     }
 
     [Test]
+    public async Task GetByIdAsync_Returns_The_Entry_With_That_Id()
+    {
+        var repo = new RegistryEntryRepository(factory);
+        var created = await repo.CreateAsync(NewEntry(new DateTime(2025, 6, 15)));
+
+        try
+        {
+            var found = await repo.GetByIdAsync(created.Id);
+
+            Assert.That(found, Is.Not.Null);
+            Assert.That(found!.Id, Is.EqualTo(created.Id));
+            Assert.That(found.Date, Is.EqualTo(created.Date));
+        }
+        finally
+        {
+            await repo.DeleteAsync(created.Id);
+        }
+    }
+
+    [Test]
+    public async Task GetByIdAsync_Returns_Null_When_No_Entry_Has_That_Id()
+    {
+        var repo = new RegistryEntryRepository(factory);
+
+        var found = await repo.GetByIdAsync(-1);
+
+        Assert.That(found, Is.Null);
+    }
+
+    [Test]
+    public async Task UpdateAsync_Saves_The_Changes_To_The_Entry()
+    {
+        var repo = new RegistryEntryRepository(factory);
+        var created = await repo.CreateAsync(NewEntry(new DateTime(2025, 6, 15)));
+
+        try
+        {
+            created.Amount = 99.99m;
+            created.Note = NoteMarker + " updated";
+            await repo.UpdateAsync(created);
+
+            var reloaded = await repo.GetByIdAsync(created.Id);
+            Assert.That(reloaded!.Amount, Is.EqualTo(99.99m));
+            Assert.That(reloaded.Note, Is.EqualTo(NoteMarker + " updated"));
+        }
+        finally
+        {
+            await repo.DeleteAsync(created.Id);
+        }
+    }
+
+    [Test]
     public async Task GetByDateRange_Returns_Entries_In_Range_Including_Boundaries()
     {
         var repo = new RegistryEntryRepository(factory);
