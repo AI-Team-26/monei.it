@@ -76,4 +76,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             IsLoading = false;
         }
     }
+
+    [RelayCommand]
+    private Task ApplyPredefinedRangeAsync(PredefinedRange range)
+    {
+        var predefined = DateRange.For(range, DateTime.Today);
+        StartDate = predefined.Start;
+        EndDate = predefined.End;
+        return LoadAsync();
+    }
 }
