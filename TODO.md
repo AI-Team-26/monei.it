@@ -9,6 +9,8 @@
 - Feature 27 [feat/27_info_panel] Replace the status bar with a prominent information/error panel or modal dialog so load failures (for example database errors) are easy to see and act on.
 - Feature 28 [feat/28_window_icon] Add the Monei logo/icon to the main window and application executable.
 - Feature 29 [feat/29_predefined_ranges] Add predefined date-range buttons: Current month, Current year, Previous year, Last year, Last 5 years.
+- Feature 30 [feat/30_testcontainers] Use `Testcontainers.MsSql` to start and dispose one temporary SQL Server container per integration-test fixture.
+  Create the schema independently, remove the `MONEI_TEST_SQL_CONNECTION_STRING` dependency, and run the tests in the Ubuntu GitHub workflow.
 - Docs 24 [docs/24_login_requirements] Write down the decisions needed before Feature 21: how a flagged user enters with no stored password, minimum password rules, who saves the new password, and how verification runs off the UI thread. No code yet.
 
 ## Done
