@@ -5,7 +5,8 @@
 - Feature 21 [feat/21_password_reset_flow] Login-time password reset flow using Account.PasswordResetRequired: force a new password when it is 1, clear it after the user sets one.
   Run VerifyPassword off the UI thread (~1 s per hash at current parameters) and add minimum password rules.
 - Feature 23 [feat/23_registry_add_edit] Add and edit a registry entry from the UI: create and update through `RegistryEntryRepository`, with category/subcategory selection and basic validation (amount, date, operation type).
-- Feature 25 [feat/25_repository_base] Rework data access before Feature 23 writes: replace the transient `MoneiDbContext` registration with `AddDbContextFactory` so each repository method gets a fresh short-lived context, then introduce `RepositoryBase<TEntity, TKey>` containing the shared CRUD operations and reduce `CategoryRepository` / `RegistryEntryRepository` to thin subclasses.
+- Feature 25 [feat/25_dbcontext_factory] Replace the transient `MoneiDbContext` registration with `AddDbContextFactory` so each repository method gets a fresh short-lived context.
+- Feature 26 [feat/26_repository_base] After Feature 25: introduce `RepositoryBase<TEntity, TKey>` containing the shared CRUD operations and reduce `CategoryRepository` / `RegistryEntryRepository` to thin subclasses.
 - Docs 24 [docs/24_login_requirements] Write down the decisions needed before Feature 21: how a flagged user enters with no stored password, minimum password rules, who saves the new password, and how verification runs off the UI thread. No code yet.
 
 ## Done
