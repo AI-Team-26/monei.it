@@ -120,7 +120,7 @@ Stop following when the log says `SQL Server is now ready for client connections
 
 Connect from SSMS on the PC:
 
-- Server name: `localhost,1433` (comma, not colon)
+- Server name: `127.0.0.1,1433` (comma, not colon)
 - Authentication: SQL Server Authentication
 - Login: `sa`, password: `monei-Local-Password-1`
 - Tick **Trust server certificate** (the container uses a self-signed certificate)

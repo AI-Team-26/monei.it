@@ -39,7 +39,7 @@ the final dockerized application, so we use the same one from day one.
 
 - Start it with `docker compose up -d sqlserver` (service definition in `docker-compose.yml`).
 - Data lives in `./sql-data` (bind mount), so it survives container recreation and image updates.
-- Connection string: `Server=localhost,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True` (local development credentials only).
+- Connection string: `Server=127.0.0.1,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True` (local development credentials only).
 - `./sql-data` and `./sql-backup` are git-ignored — never commit the database files.
 
 `docs/sql-server-backup-restore.md` explains how to take a `.bak` backup on the VPS and restore
@@ -50,7 +50,7 @@ It widens `Account.Password`, blanks every stored password (users must reset the
 Take a backup first: blanking has no undo.
 
 ```bash
-sqlcmd -S localhost,1433 -U sa -P monei-Local-Password-1 -d monei -b -i docs/sql/password_migration.sql
+sqlcmd -S 127.0.0.1,1433 -U sa -P monei-Local-Password-1 -d monei -b -i docs/sql/password_migration.sql
 ```
 The `-b` flag makes `sqlcmd` exit non-zero on error; running it in SSMS works just as well.
 

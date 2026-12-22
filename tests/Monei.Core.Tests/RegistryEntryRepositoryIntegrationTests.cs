@@ -12,7 +12,7 @@ namespace Monei.Core.Tests;
 public class RegistryEntryRepositoryIntegrationTests
 {
     private const string DefaultConnectionString =
-        "Server=localhost,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True";
+        "Server=127.0.0.1,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True";
 
     private const string NoteMarker = "__monei_test__";
 
