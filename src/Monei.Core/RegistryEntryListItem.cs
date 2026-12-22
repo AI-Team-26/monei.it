@@ -5,6 +5,7 @@ namespace Monei.Core;
 // One row shown in the registry list. The database has no foreign keys, so
 // the category name is resolved by CategoryId from the loaded categories.
 public sealed record RegistryEntryListItem(
+    int Id,
     DateTime Date,
     decimal Amount,
     string OperationTypeText,
@@ -24,6 +25,7 @@ public sealed record RegistryEntryListItem(
             .OrderByDescending(entry => entry.Date)
             .ThenByDescending(entry => entry.Id)
             .Select(entry => new RegistryEntryListItem(
+                entry.Id,
                 entry.Date,
                 entry.Amount,
                 DescribeOperationType(entry.OperationType),

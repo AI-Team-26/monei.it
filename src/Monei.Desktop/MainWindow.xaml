@@ -23,9 +23,18 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="SaveButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSaving}" Value="True">
+                    <Setter Property="IsEnabled" Value="False" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
     </Window.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -45,6 +54,7 @@
             <TextBlock Text="To" VerticalAlignment="Center" Margin="16,0,6,0" />
             <DatePicker SelectedDate="{Binding EndDate}" />
             <Button Content="Load" Command="{Binding LoadCommand}" Style="{StaticResource ToolbarButtonStyle}" Margin="16,0,0,0" />
+            <Button Content="New entry" Command="{Binding NewEntryCommand}" Margin="8,0,0,0" Padding="12,4" />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
@@ -56,7 +66,50 @@
             <Button Content="Last 5 years" Command="{Binding ApplyPredefinedRangeCommand}" CommandParameter="{x:Static core:PredefinedRange.Last5Years}" Style="{StaticResource ToolbarButtonStyle}" />
         </StackPanel>
 
-        <DataGrid Grid.Row="3"
+        <Border Grid.Row="3"
+                BorderBrush="#FFCCCCCC" BorderThickness="1" Padding="12" Margin="0,0,0,12"
+                Visibility="{Binding IsEditorVisible, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Date" Margin="0,0,16,4" />
+                <DatePicker Grid.Row="1" Grid.Column="0" SelectedDate="{Binding EntryDate}" Margin="0,0,16,8" />
+
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="Amount" Margin="0,0,16,4" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EntryAmountText}" Width="90" Margin="0,0,16,8" />
+
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Operation type" Margin="0,0,16,4" />
+                <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding OperationTypes}" SelectedItem="{Binding EntryOperationType}" Width="110" Margin="0,0,16,8" />
+
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="Category" Margin="0,0,16,4" />
+                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding CategoryOptions}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCategory}" Width="150" Margin="0,0,16,8" />
+
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="Subcategory" Margin="0,0,16,4" />
+                <ComboBox Grid.Row="1" Grid.Column="4" ItemsSource="{Binding AvailableSubcategories}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedSubcategory}" Width="150" Margin="0,0,16,8" />
+
+                <TextBlock Grid.Row="0" Grid.Column="5" Text="Note" Margin="0,0,0,4" />
+                <TextBox Grid.Row="1" Grid.Column="5" Text="{Binding EntryNote}" VerticalAlignment="Center" Margin="0,0,0,8" />
+
+                <StackPanel Grid.Row="2" Grid.ColumnSpan="6" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Save" Command="{Binding SaveEntryCommand}" Style="{StaticResource SaveButtonStyle}" Padding="16,4" Margin="0,0,8,0" />
+                    <Button Content="Cancel" Command="{Binding CancelEntryCommand}" Padding="16,4" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DataGrid Grid.Row="4"
                   ItemsSource="{Binding Entries}"
                   AutoGenerateColumns="False"
                   AlternatingRowBackground="#FFF2F2F2"
@@ -72,7 +125,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <StatusBar Grid.Row="4" Margin="0,16,0,0">
+        <StatusBar Grid.Row="5" Margin="0,16,0,0">
             <StatusBarItem>
                 <TextBlock Text="{Binding StatusText}" />
             </StatusBarItem>
