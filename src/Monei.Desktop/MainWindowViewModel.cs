@@ -53,7 +53,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            var range = DateRange.Normalize(StartDate, EndDate);
+            var range = DateRange.NormalizeForSqlQuery(StartDate, EndDate);
             var loadedEntries = await registryEntries.GetByDateRangeAsync(range.Start, range.End);
             var loadedCategories = await categories.GetAllAsync();
 

@@ -20,9 +20,9 @@ public class DateRangeTests
     }
 
     [Test]
-    public void Normalize_StripsTimesAndIncludesWholeEndDay()
+    public void NormalizeForSqlQuery_StripsTimesAndIncludesWholeEndDay()
     {
-        var range = DateRange.Normalize(new DateTime(2025, 6, 1, 15, 30, 0), new DateTime(2025, 6, 30, 9, 0, 0));
+        var range = DateRange.NormalizeForSqlQuery(new DateTime(2025, 6, 1, 15, 30, 0), new DateTime(2025, 6, 30, 9, 0, 0));
 
         Assert.That(range.Start, Is.EqualTo(new DateTime(2025, 6, 1)));
         Assert.That(range.End, Is.EqualTo(new DateTime(2025, 7, 1).AddTicks(-1)));

@@ -7,6 +7,8 @@
 - Feature 23 [feat/23_registry_add_edit] Add and edit a registry entry from the UI: create and update through `RegistryEntryRepository`, with category/subcategory selection and basic validation (amount, date, operation type).
 - Feature 25 [feat/25_dbcontext_factory] Replace the transient `MoneiDbContext` registration with `AddDbContextFactory` so each repository method gets a fresh short-lived context.
 - Feature 26 [feat/26_repository_base] After Feature 25: introduce `RepositoryBase<TEntity, TKey>` containing the shared CRUD operations and reduce `CategoryRepository` / `RegistryEntryRepository` to thin subclasses.
+- Feature 27 [feat/27_info_panel] Replace the status bar with a prominent information/error panel or modal dialog so load failures (for example database errors) are easy to see and act on.
+- Feature 28 [feat/28_window_icon] Add the Monei logo/icon to the main window and application executable.
 - Docs 24 [docs/24_login_requirements] Write down the decisions needed before Feature 21: how a flagged user enters with no stored password, minimum password rules, who saves the new password, and how verification runs off the UI thread. No code yet.
 
 ## Done
