@@ -4,10 +4,12 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
+        xmlns:core="clr-namespace:Monei.Core;assembly=Monei.Core"
         Title="Monei" Height="600" Width="1000"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
-        <Style x:Key="LoadButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="12,4" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsLoading}" Value="True">
                     <Setter Property="IsEnabled" Value="False" />
@@ -35,6 +37,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -50,11 +53,20 @@
             <DatePicker SelectedDate="{Binding StartDate}" />
             <TextBlock Text="To" VerticalAlignment="Center" Margin="16,0,6,0" />
             <DatePicker SelectedDate="{Binding EndDate}" />
-            <Button Content="Load" Command="{Binding LoadCommand}" Style="{StaticResource LoadButtonStyle}" Margin="16,0,0,0" Padding="12,4" />
+            <Button Content="Load" Command="{Binding LoadCommand}" Style="{StaticResource ToolbarButtonStyle}" Margin="16,0,0,0" />
             <Button Content="New entry" Command="{Binding NewEntryCommand}" Margin="8,0,0,0" Padding="12,4" />
         </StackPanel>
 
-        <Border Grid.Row="2"
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="Quick range" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <Button Content="Current month" Command="{Binding ApplyPredefinedRangeCommand}" CommandParameter="{x:Static core:PredefinedRange.CurrentMonth}" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Current year" Command="{Binding ApplyPredefinedRangeCommand}" CommandParameter="{x:Static core:PredefinedRange.CurrentYear}" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Previous year" Command="{Binding ApplyPredefinedRangeCommand}" CommandParameter="{x:Static core:PredefinedRange.PreviousYear}" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Last year" Command="{Binding ApplyPredefinedRangeCommand}" CommandParameter="{x:Static core:PredefinedRange.LastYear}" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Last 5 years" Command="{Binding ApplyPredefinedRangeCommand}" CommandParameter="{x:Static core:PredefinedRange.Last5Years}" Style="{StaticResource ToolbarButtonStyle}" />
+        </StackPanel>
+
+        <Border Grid.Row="3"
                 BorderBrush="#FFCCCCCC" BorderThickness="1" Padding="12" Margin="0,0,0,12"
                 Visibility="{Binding IsEditorVisible, Converter={StaticResource BoolToVis}}">
             <Grid>
@@ -97,7 +109,7 @@
             </Grid>
         </Border>
 
-        <DataGrid Grid.Row="3"
+        <DataGrid Grid.Row="4"
                   ItemsSource="{Binding Entries}"
                   AutoGenerateColumns="False"
                   AlternatingRowBackground="#FFF2F2F2"
@@ -113,7 +125,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <StatusBar Grid.Row="4" Margin="0,16,0,0">
+        <StatusBar Grid.Row="5" Margin="0,16,0,0">
             <StatusBarItem>
                 <TextBlock Text="{Binding StatusText}" />
             </StatusBarItem>

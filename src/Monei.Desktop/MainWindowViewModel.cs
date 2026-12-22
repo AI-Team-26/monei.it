@@ -122,6 +122,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private Task ApplyPredefinedRangeAsync(PredefinedRange range)
+    {
+        var predefined = DateRange.For(range, DateTime.Today);
+        StartDate = predefined.Start;
+        EndDate = predefined.End;
+        return LoadAsync();
+    }
+
+    [RelayCommand]
     private void NewEntry()
     {
         EntryDate = DateTime.Today;

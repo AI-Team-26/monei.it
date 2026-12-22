@@ -1,3 +1,4 @@
+using System.Globalization;
 using Monei.Core;
 using NUnit.Framework;
 
@@ -27,4 +28,41 @@ public class DateRangeTests
         Assert.That(range.Start, Is.EqualTo(new DateTime(2025, 6, 1)));
         Assert.That(range.End, Is.EqualTo(new DateTime(2025, 7, 1).AddTicks(-1)));
     }
+
+    [TestCase(PredefinedRange.CurrentMonth, "2025-06-01", "2025-06-15")]
+    [TestCase(PredefinedRange.CurrentYear, "2025-01-01", "2025-06-15")]
+    [TestCase(PredefinedRange.PreviousYear, "2024-01-01", "2024-12-31")]
+    [TestCase(PredefinedRange.LastYear, "2024-06-15", "2025-06-15")]
+    [TestCase(PredefinedRange.Last5Years, "2020-06-15", "2025-06-15")]
+    public void For_BuildsTheExpectedRange(PredefinedRange range, string start, string end)
+    {
+        var today = new DateTime(2025, 6, 15);
+
+        var result = DateRange.For(range, today);
+
+        Assert.That(result.Start, Is.EqualTo(Parse(start)));
+        Assert.That(result.End, Is.EqualTo(Parse(end)));
+    }
+
+    [Test]
+    public void For_LastYear_FromLeapDayStartsOnFeb28OfPreviousYear()
+    {
+        var result = DateRange.For(PredefinedRange.LastYear, new DateTime(2024, 2, 29));
+
+        Assert.That(result.Start, Is.EqualTo(new DateTime(2023, 2, 28)));
+        Assert.That(result.End, Is.EqualTo(new DateTime(2024, 2, 29)));
+    }
+
+    [Test]
+    public void For_EveryRangeIsValidForTheQuery()
+    {
+        foreach (var range in Enum.GetValues<PredefinedRange>())
+        {
+            var result = DateRange.For(range, new DateTime(2025, 6, 15));
+
+            Assert.That(DateRange.IsValid(result.Start, result.End), Is.True, $"{range} is not a valid range");
+        }
+    }
+
+    private static DateTime Parse(string date) => DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 }
