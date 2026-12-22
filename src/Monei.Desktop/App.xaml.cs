@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Monei.Core.Configuration;
+using Microsoft.EntityFrameworkCore;
 using Monei.Core.Data;
 using Monei.Core.Entities;
 using Monei.Core.Repositories;
@@ -43,8 +44,9 @@ public partial class App : Application
         var sqlServerSettings = configuration.GetSection(SqlServerSettings.SectionName).Get<SqlServerSettings>()
             ?? new SqlServerSettings();
 
-        // DbContext is not thread-safe, so one per use, not a shared singleton.
-        services.AddTransient(_ => new MoneiDbContext(sqlServerSettings.ConnectionString));
+        // DbContext is not thread-safe, so repositories create a fresh
+        // short-lived context for each method through this factory.
+        services.AddDbContextFactory<MoneiDbContext>(options => options.UseSqlServer(sqlServerSettings.ConnectionString));
 
         services.AddTransient<IRegistryEntryRepository, RegistryEntryRepository>();
         services.AddTransient<IRepository<Category, int>, CategoryRepository>();

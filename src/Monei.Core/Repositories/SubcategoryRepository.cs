@@ -6,21 +6,28 @@ namespace Monei.Core.Repositories;
 
 public sealed class SubcategoryRepository : IRepository<Subcategory, int>
 {
-    private readonly MoneiDbContext context;
+    private readonly IDbContextFactory<MoneiDbContext> factory;
 
-    public SubcategoryRepository(MoneiDbContext context)
+    public SubcategoryRepository(IDbContextFactory<MoneiDbContext> factory)
     {
-        this.context = context;
+        this.factory = factory;
     }
 
     public async Task<IReadOnlyList<Subcategory>> GetAllAsync(CancellationToken cancellationToken = default)
-        => await context.Subcategories.AsNoTracking().ToListAsync(cancellationToken);
+    {
+        await using var context = factory.CreateDbContext();
+        return await context.Subcategories.AsNoTracking().ToListAsync(cancellationToken);
+    }
 
     public async Task<Subcategory?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
-        => await context.Subcategories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    {
+        await using var context = factory.CreateDbContext();
+        return await context.Subcategories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
 
     public async Task<Subcategory> CreateAsync(Subcategory entity, CancellationToken cancellationToken = default)
     {
+        await using var context = factory.CreateDbContext();
         context.Subcategories.Add(entity);
         await context.SaveChangesAsync(cancellationToken);
         return entity;
@@ -28,12 +35,14 @@ public sealed class SubcategoryRepository : IRepository<Subcategory, int>
 
     public async Task UpdateAsync(Subcategory entity, CancellationToken cancellationToken = default)
     {
+        await using var context = factory.CreateDbContext();
         context.Subcategories.Update(entity);
         await context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
+        await using var context = factory.CreateDbContext();
         var entity = await context.Subcategories.FindAsync([id], cancellationToken);
         if (entity is null)
         {

@@ -2,6 +2,7 @@ using Monei.Core.Data;
 using Monei.Core.Entities;
 using Monei.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
 namespace Monei.Core.Tests;
@@ -16,13 +17,19 @@ public class RegistryEntryRepositoryIntegrationTests
 
     private const string NoteMarker = "__monei_test__";
 
+    private IDbContextFactory<MoneiDbContext> factory = null!;
+    private ServiceProvider provider = null!;
     private MoneiDbContext context = null!;
 
     [OneTimeSetUp]
     public void SetUpDatabase()
     {
         var connectionString = Environment.GetEnvironmentVariable("MONEI_TEST_SQL_CONNECTION_STRING") ?? DefaultConnectionString;
-        context = new MoneiDbContext(connectionString);
+        var services = new ServiceCollection();
+        services.AddDbContextFactory<MoneiDbContext>(options => options.UseSqlServer(connectionString));
+        provider = services.BuildServiceProvider();
+        factory = provider.GetRequiredService<IDbContextFactory<MoneiDbContext>>();
+        context = factory.CreateDbContext();
 
         try
         {
@@ -45,6 +52,7 @@ public class RegistryEntryRepositoryIntegrationTests
     public void TearDownDatabase()
     {
         context?.Dispose();
+        provider?.Dispose();
     }
 
     private static RegistryEntry NewEntry(DateTime date) => new()
@@ -99,7 +107,7 @@ public class RegistryEntryRepositoryIntegrationTests
     [Test]
     public async Task GetByDateRange_Returns_Entries_In_Range_Including_Boundaries()
     {
-        var repo = new RegistryEntryRepository(context);
+        var repo = new RegistryEntryRepository(factory);
         var start = new DateTime(2025, 6, 1);
         var middle = new DateTime(2025, 6, 15);
         var end = new DateTime(2025, 6, 30);
@@ -129,7 +137,7 @@ public class RegistryEntryRepositoryIntegrationTests
     [Test]
     public async Task GetByDateRange_Excludes_Entries_Outside_Range()
     {
-        var repo = new RegistryEntryRepository(context);
+        var repo = new RegistryEntryRepository(factory);
         var id = (await repo.CreateAsync(NewEntry(new DateTime(2025, 6, 15)))).Id;
 
         try

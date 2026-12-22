@@ -7,11 +7,6 @@ namespace Monei.Core.Data;
 // No relationships are declared because the database defines no foreign keys.
 public class MoneiDbContext : DbContext
 {
-    public MoneiDbContext(string connectionString)
-        : base(new DbContextOptionsBuilder<MoneiDbContext>().UseSqlServer(connectionString).Options)
-    {
-    }
-
     public MoneiDbContext(DbContextOptions<MoneiDbContext> options) : base(options)
     {
     }
