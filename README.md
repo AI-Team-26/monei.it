@@ -3,8 +3,7 @@
 Replacement of the old monei.it website.
 
 The current application is an old **ASP.NET + Angular** site running on a **Windows Server**.
-The goal is to replace it with a modern, **dockerized .NET application** that serves the web
-UI **and exposes an API for a mobile app** used to insert and query the same data.
+The goal is to replace it with a modern, **dockerized .NET application** that serves the web UI and exposes an API for a **mobile app** used to insert and query the same data.
 
 The **super-simple local desktop app is only the first step**: it lets us port the data and
 the day-to-day workflows away from the old server, with the smallest possible surface, before
@@ -31,30 +30,27 @@ the web app, the API and the mobile app are built on top of the same data.
 
 ## Database
 
-The database is **SQL Server**. The old website already keeps its data in SQL Server on the
-VPS, so we keep the same database engine and the existing schema: no data conversion, no new
-schema design.
+The database is **SQL Server**. The old website already keeps its data in SQL Server on the VPS,
+so we keep the same database engine and the existing schema: no data conversion, no new schema design.
 
-The development database is **SQL Server 2025 running locally in Docker**. It is not embedded,
-not in the cloud and not installed on the host: containers are the deployment unit we want for
+The development database is **SQL Server 2025 running locally in Docker**. 
+It is not embedded, not in the cloud and not installed on the host: containers are the deployment unit we want for
 the final dockerized application, so we use the same one from day one.
 
 - Start it with `docker compose up -d sqlserver` (service definition in `docker-compose.yml`).
 - Data lives in `./sql-data` (bind mount), so it survives container recreation and image updates.
-- Connection string: `Server=localhost,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True`
-  (local development credentials only).
+- Connection string: `Server=127.0.0.1,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True` (local development credentials only).
 - `./sql-data` and `./sql-backup` are git-ignored — never commit the database files.
 
 `docs/sql-server-backup-restore.md` explains how to take a `.bak` backup on the VPS and restore
 it into the local container, which keeps the real data on the PC.
 
-Before running the app against an existing database (for example one restored from a VPS `.bak`),
-run `docs/sql/password_migration.sql`. It widens `Account.Password`, blanks every stored password
-(users must reset them until Feature 21 ships) and adds `Account.PasswordResetRequired`. Take a
-backup first: blanking has no undo.
+Before running the app against an existing database (for example one restored from a VPS `.bak`), run `docs/sql/password_migration.sql`. 
+It widens `Account.Password`, blanks every stored password (users must reset them until Feature 21 ships) and adds `Account.PasswordResetRequired`. 
+Take a backup first: blanking has no undo.
 
 ```bash
-sqlcmd -S localhost,1433 -U sa -P monei-Local-Password-1 -d monei -b -i docs/sql/password_migration.sql
+sqlcmd -S 127.0.0.1,1433 -U sa -P monei-Local-Password-1 -d monei -b -i docs/sql/password_migration.sql
 ```
 The `-b` flag makes `sqlcmd` exit non-zero on error; running it in SSMS works just as well.
 

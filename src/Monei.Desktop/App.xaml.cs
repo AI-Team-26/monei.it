@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Monei.Core.Configuration;
 using Monei.Core.Data;
+using Monei.Core.Entities;
 using Monei.Core.Repositories;
 
 namespace Monei.Desktop;
@@ -42,9 +43,12 @@ public partial class App : Application
         var sqlServerSettings = configuration.GetSection(SqlServerSettings.SectionName).Get<SqlServerSettings>()
             ?? new SqlServerSettings();
 
-        services.AddSingleton(_ => new MoneiDbContext(sqlServerSettings.ConnectionString));
+        // DbContext is not thread-safe, so one per use, not a shared singleton.
+        services.AddTransient(_ => new MoneiDbContext(sqlServerSettings.ConnectionString));
 
-        services.AddTransient<RegistryEntryRepository>();
+        services.AddTransient<IRegistryEntryRepository, RegistryEntryRepository>();
+        services.AddTransient<IRepository<Category, int>, CategoryRepository>();
+        services.AddTransient<IRepository<Subcategory, int>, SubcategoryRepository>();
         services.AddTransient<MainWindow>();
         services.AddTransient<MainWindowViewModel>();
     }
