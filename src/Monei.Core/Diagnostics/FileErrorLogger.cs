@@ -43,10 +43,14 @@ public sealed class FileErrorLogger : IErrorLogger
                 Directory.CreateDirectory(directory);
 
                 var line = $"[{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}Z] {message}{Environment.NewLine}";
-                var path = CurrentFilePath;
+                var stem = $"monei-{DateTime.Today:yyyy-MM-dd}";
+                var current = CurrentFilePath ?? "";
+                var sameDay = Path.GetFileName(current).StartsWith(stem);
+                var path = sameDay ? current : Path.Combine(directory, $"{stem}.log");
                 if (File.Exists(path) && new FileInfo(path).Length + line.Length > maxFileBytes)
                 {
-                    path = NextRolloverPath(path);
+                    // Today's file is full: continue in _02.log, _03.log, ...
+                    path = NextRolloverPath(stem);
                 }
 
                 File.AppendAllText(path, line);
@@ -61,13 +65,11 @@ public sealed class FileErrorLogger : IErrorLogger
     }
 
     // When today's file is full, continue in monei-YYYY-MM-DD_02.log, _03.log, ...
-    private static string NextRolloverPath(string fullPath)
+    private string NextRolloverPath(string stem)
     {
-        var stem = Path.GetFileNameWithoutExtension(fullPath);
-        var dir = Path.GetDirectoryName(fullPath)!;
         for (var index = 2; ; index++)
         {
-            var candidate = Path.Combine(dir, $"{stem}_{index:00}.log");
+            var candidate = Path.Combine(directory, $"{stem}_{index:00}.log");
             if (!File.Exists(candidate))
             {
                 return candidate;

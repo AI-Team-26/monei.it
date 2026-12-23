@@ -67,6 +67,22 @@ public class FileErrorLoggerTests
     }
 
     [Test]
+    public void Rollover_Names_Stay_Sequential_From_The_Day_Stem()
+    {
+        // Every entry is larger than the limit, so each write moves to the next free name.
+        var tinyLogger = new FileErrorLogger(tempDir, maxFileBytes: 10, keepFiles: 10);
+
+        for (var i = 0; i < 4; i++)
+        {
+            tinyLogger.LogFailure("Test op", new Exception(new string('x', 150)));
+        }
+
+        var day = DateTime.Today.ToString("yyyy-MM-dd");
+        var expected = new[] { $"monei-{day}.log", $"monei-{day}_02.log", $"monei-{day}_03.log", $"monei-{day}_04.log" };
+        Assert.That(Directory.GetFiles(tempDir).Select(Path.GetFileName), Is.EqualTo(expected));
+    }
+
+    [Test]
     public void Keeps_Only_The_Newest_Files()
     {
         // Four logs from earlier sessions, oldest first.
