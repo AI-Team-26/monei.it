@@ -2,7 +2,7 @@
 
 ## Backlog
 
-- Bug 32 - On an error the status bar shows "Failed to save... See inner exception for details."
+- Bug 34 - The grid srollbar just appear a millisecond and disapper
   But there is no way to see the inner exception.
 - Bug 31 - "Save" for the new entry fails
 - Bug 30 - Status bar test cannot copied easily (is not possible to select it)
