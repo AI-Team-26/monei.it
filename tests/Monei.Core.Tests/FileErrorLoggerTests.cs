@@ -79,7 +79,9 @@ public class FileErrorLoggerTests
 
         var day = DateTime.Today.ToString("yyyy-MM-dd");
         var expected = new[] { $"monei-{day}.log", $"monei-{day}_02.log", $"monei-{day}_03.log", $"monei-{day}_04.log" };
-        Assert.That(Directory.GetFiles(tempDir).Select(Path.GetFileName), Is.EqualTo(expected));
+        // GetFiles returns names in filesystem order; compare them sorted.
+        var actual = Directory.GetFiles(tempDir).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal);
+        Assert.That(actual, Is.EqualTo(expected));
     }
 
     [Test]
