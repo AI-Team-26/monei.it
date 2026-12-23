@@ -9,5 +9,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        viewModel.OperationFailed += (_, failure) => ShowErrorDialog(failure);
+    }
+
+    private void ShowErrorDialog(OperationFailure failure)
+    {
+        var dialog = new ErrorDialog(failure) { Owner = this };
+        dialog.ShowDialog();
     }
 }

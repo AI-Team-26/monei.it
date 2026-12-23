@@ -2,16 +2,21 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Monei.Core;
+using Monei.Core.Diagnostics;
 using Monei.Core.Entities;
 using Monei.Core.Repositories;
 
 namespace Monei.Desktop;
+
+// What the UI needs when an operation fails: which one, why, and where the full text was logged.
+public sealed record OperationFailure(string Operation, Exception Error, string LogFilePath);
 
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly IRegistryEntryRepository registryEntries;
     private readonly IRepository<Category, int> categories;
     private readonly IRepository<Subcategory, int> subcategories;
+    private readonly IErrorLogger errorLogger;
 
     private IReadOnlyList<Subcategory> allSubcategories = [];
 
@@ -62,14 +67,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string entryNote = string.Empty;
 
+    // Raised so the main window can show a modal dialog with the full exception.
+    public event EventHandler<OperationFailure>? OperationFailed;
+
     public MainWindowViewModel(
         IRegistryEntryRepository registryEntries,
         IRepository<Category, int> categories,
-        IRepository<Subcategory, int> subcategories)
+        IRepository<Subcategory, int> subcategories,
+        IErrorLogger errorLogger)
     {
         this.registryEntries = registryEntries;
         this.categories = categories;
         this.subcategories = subcategories;
+        this.errorLogger = errorLogger;
 
         // First screen: show the current month without waiting for a click.
         _ = LoadAsync();
@@ -113,7 +123,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to load entries: {ex.Message}";
+            ReportFailure("Load entries", ex);
         }
         finally
         {
@@ -183,7 +193,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to save entry: {ex.Message}";
+            ReportFailure("Save entry", ex);
         }
         finally
         {
@@ -195,5 +205,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void CancelEntry()
     {
         IsEditorVisible = false;
+    }
+
+    private void ReportFailure(string operation, Exception ex)
+    {
+        errorLogger.LogFailure(operation, ex);
+        StatusText = $"Failed to {operation.ToLowerInvariant()}.";
+        OperationFailed?.Invoke(this, new OperationFailure(operation, ex, errorLogger.CurrentFilePath));
     }
 }
