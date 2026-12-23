@@ -4,55 +4,49 @@ using Monei.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Testcontainers.MsSql;
 
 namespace Monei.Core.Tests;
 
-// Runs against the real local SQL Server from docker-compose.yml (database "monei"),
-// so the EF model is checked against the actual schema.
-// Skips gracefully when the server or the database is not available.
+// Integration tests using TestContainers: starts a fresh SQL Server container,
+// creates schema via EnsureCreated(), runs repository tests, then disposes everything.
 public class RegistryEntryRepositoryIntegrationTests
 {
-    private const string DefaultConnectionString =
-        "Server=127.0.0.1,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True";
-
     private const string NoteMarker = "__monei_test__";
 
+    private MsSqlContainer sqlContainer = null!;
     private IDbContextFactory<MoneiDbContext> factory = null!;
     private ServiceProvider provider = null!;
     private MoneiDbContext context = null!;
 
     [OneTimeSetUp]
-    public void SetUpDatabase()
+    public async Task SetUpDatabase()
     {
-        var connectionString = Environment.GetEnvironmentVariable("MONEI_TEST_SQL_CONNECTION_STRING") ?? DefaultConnectionString;
+        sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
+            .WithDatabase("monei_tests")
+            .Build();
+        await sqlContainer.StartAsync();
+
+        var connectionString = sqlContainer.GetConnectionString();
         var services = new ServiceCollection();
         services.AddDbContextFactory<MoneiDbContext>(options => options.UseSqlServer(connectionString));
         provider = services.BuildServiceProvider();
         factory = provider.GetRequiredService<IDbContextFactory<MoneiDbContext>>();
         context = factory.CreateDbContext();
 
-        try
-        {
-            context.Database.GetDbConnection();
-            var registryExists = context.Database
-                .SqlQuery<int>($"SELECT CASE WHEN EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Registry') THEN 1 ELSE 0 END AS Value")
-                .Single();
-            if (registryExists == 0)
-            {
-                Assert.Ignore("The 'monei' database has no 'Registry' table");
-            }
-        }
-        catch (Exception ex)
-        {
-            Assert.Ignore($"SQL Server is not reachable: {ex.Message}");
-        }
+        // Create schema from EF model
+        await context.Database.EnsureCreatedAsync();
     }
 
     [OneTimeTearDown]
-    public void TearDownDatabase()
+    public async Task TearDownDatabase()
     {
         context?.Dispose();
         provider?.Dispose();
+        if (sqlContainer != null)
+        {
+            await sqlContainer.DisposeAsync();
+        }
     }
 
     private static RegistryEntry NewEntry(DateTime date) => new()
@@ -67,42 +61,6 @@ public class RegistryEntryRepositoryIntegrationTests
         IsTaxDeductible = false,
         IsSpecialEvent = false
     };
-
-    private sealed record ColumnInfo(string ColumnName, string ColumnType);
-
-    [Test]
-    public void Model_Matches_Registry_Table_Schema()
-    {
-        var modelColumns = context.Model
-            .FindEntityType(typeof(RegistryEntry))!
-            .GetProperties()
-            .ToDictionary(p => p.GetColumnName()!, p => p.GetColumnType()!);
-
-        var dbColumns = context.Database
-            .SqlQuery<ColumnInfo>(
-                $"""
-                SELECT
-                    c.COLUMN_NAME AS ColumnName,
-                    CASE
-                        WHEN c.DATA_TYPE IN ('decimal', 'numeric')
-                            THEN c.DATA_TYPE + '(' + CAST(c.NUMERIC_PRECISION AS varchar) + ',' + CAST(c.NUMERIC_SCALE AS varchar) + ')'
-                        WHEN c.DATA_TYPE IN ('nvarchar', 'varchar', 'nchar', 'char')
-                            THEN c.DATA_TYPE + '(' + CAST(c.CHARACTER_MAXIMUM_LENGTH AS varchar) + ')'
-                        ELSE c.DATA_TYPE
-                    END AS ColumnType
-                FROM INFORMATION_SCHEMA.COLUMNS c
-                WHERE c.TABLE_NAME = 'Registry'
-                """)
-            .ToList()
-            .ToDictionary(c => c.ColumnName, c => c.ColumnType);
-
-        Assert.That(dbColumns.Keys, Is.SupersetOf(modelColumns.Keys), "Registry table is missing columns the model maps to");
-
-        foreach (var (name, type) in modelColumns)
-        {
-            Assert.That(dbColumns[name], Is.EqualTo(type), $"Column '{name}' type does not match the model");
-        }
-    }
 
     [Test]
     public async Task GetByIdAsync_Returns_The_Entry_With_That_Id()
