@@ -33,8 +33,10 @@ public partial class App : Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        // The app still closes afterwards; logging keeps the details instead of losing them.
-        errorLogger.LogFailure("Unhandled UI exception", e.Exception);
+        // Show the crash text so the user can copy it; the log file keeps a copy either way.
+        var logPath = errorLogger.LogFailure("Unhandled UI exception", e.Exception);
+        e.Handled = true;
+        new ErrorDialog(new OperationFailure("Unhandled UI exception", e.Exception, logPath)).ShowDialog();
     }
 
     private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
