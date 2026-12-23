@@ -2,20 +2,28 @@
 
 ## Backlog
 
-- Feature 33 [urgent] - Add a diagnostic system.
-  1. Log exceptions to a local file
-     - Example location: %LocalAppData%\Monei\logs\monei.log or near the .exe
-     - File can be recreated on ecery start and size capped to 1 MB to avoid loop writes to make it grow indefinitely.
-     - Log the full exception (ex.ToString()), including stack trace and inner exception.
-     - Do not log private entry values such as amount or note.
+- Feature 33 [urgent] [feat/33_diagnostics] - Add local error diagnostics so failed Load/Save operations can be reported (supports investigating Bugs 31 and 32).
+     1. Log errors to `%LocalAppData%\Monei\logs`.
+        - Use rolling logs instead of deleting the old log at startup.
+        - Suggested limits: one file per day, maximum 1 MB per file, keep three files.
+        - At startup, record application version, .NET runtime, and operating system.
+        - For each failure, record the operation (`Load entries` or `Save entry`) and the full exception from `ex.ToString()`, including stack trace and inner exception.
+        - Do not record private entry values such as amount or note.
 
-  2. Show the real error to the user
-     - Keep the status bar short.
-     - When Save fails, open a modal error dialog containing the full exception text (expandable if too big).
-       Show also a link to the log file position.
-     - The user can copy that text from the dialog or the log file and send it back.
+     2. Show the real error in a modal dialog when Load or Save fails.
+        - Keep the status bar message short.
+        - Display the full exception text in a read-only, scrollable multi-line box.
+        - Provide a Copy button.
+        - Show the current log file path and an Open folder action.
 
-  3. Apply the same handling to Load failures, because the same problem exists there.
+     3. Also catch and log unhandled application exceptions so crashes are not lost.
+
+     Verification:
+     - Force a Load failure and a Save failure; both show the detailed modal dialog.
+     - The newest log file contains the full exception, including the inner exception.
+     - Restarting the app does not erase the previous session's error.
+     - Repeated errors cannot grow the retained logs beyond the configured limit.
+     - Solution builds and existing tests pass.
 
 - Bug 32 - On an error the status bar shows "Failed to save... See inner exception for details."
   But there is no way to see the inner exception.
