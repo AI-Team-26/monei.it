@@ -4,7 +4,8 @@
 
 - Feature 33 [urgent] - Add a diagnostic system.
   1. Log exceptions to a local file
-     - Example location: %LocalAppData%\Monei\logs\monei-YYYYMMDD.log or near the .exe
+     - Example location: %LocalAppData%\Monei\logs\monei.log or near the .exe
+     - File can be recreated on ecery start and size capped to 1 MB to avoid loop writes to make it grow indefinitely.
      - Log the full exception (ex.ToString()), including stack trace and inner exception.
      - Do not log private entry values such as amount or note.
 
