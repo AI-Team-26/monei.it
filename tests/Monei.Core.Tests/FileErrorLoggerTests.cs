@@ -25,9 +25,9 @@ public class FileErrorLoggerTests
     {
         var error = ThrowNested();
 
-        logger.LogFailure("Load entries", error);
+        var logPath = logger.LogFailure("Load entries", error);
 
-        var text = File.ReadAllText(logger.CurrentFilePath);
+        var text = File.ReadAllText(logPath);
         Assert.That(text, Does.Contain("Load entries FAILED"));
         Assert.That(text, Does.Contain("outer boom"));
         Assert.That(text, Does.Contain("inner boom"), "the inner exception must travel with ex.ToString()");
@@ -51,9 +51,10 @@ public class FileErrorLoggerTests
     {
         var smallLogger = new FileErrorLogger(tempDir, maxFileBytes: 400);
 
+        var lastPath = "";
         for (var i = 0; i < 60; i++)
         {
-            smallLogger.LogFailure("Test op", new Exception(new string('x', 150)));
+            lastPath = smallLogger.LogFailure("Test op", new Exception(new string('x', 150)));
         }
 
         var files = Directory.GetFiles(tempDir, "monei-*.log*");
@@ -63,7 +64,7 @@ public class FileErrorLoggerTests
             Assert.That(new FileInfo(file).Length, Is.LessThanOrEqualTo(400), $"{file} stays within the limit");
         }
 
-        Assert.That(File.Exists(smallLogger.CurrentFilePath));
+        Assert.That(File.ReadAllText(lastPath), Does.Contain("Test op FAILED"), "the returned path receives the entry after every rollover");
     }
 
     [Test]
@@ -72,9 +73,10 @@ public class FileErrorLoggerTests
         // Every entry is larger than the limit, so each write moves to the next free name.
         var tinyLogger = new FileErrorLogger(tempDir, maxFileBytes: 10, keepFiles: 10);
 
+        var returned = new List<string>();
         for (var i = 0; i < 4; i++)
         {
-            tinyLogger.LogFailure("Test op", new Exception(new string('x', 150)));
+            returned.Add(tinyLogger.LogFailure("Test op", new Exception(new string('x', 150))));
         }
 
         var day = DateTime.Today.ToString("yyyy-MM-dd");
@@ -82,6 +84,7 @@ public class FileErrorLoggerTests
         // GetFiles returns names in filesystem order; compare them sorted.
         var actual = Directory.GetFiles(tempDir).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal);
         Assert.That(actual, Is.EqualTo(expected));
+        Assert.That(returned.Select(p => Path.GetFileName(p)), Is.EqualTo(expected), "each write reports the file that received it");
     }
 
     [Test]
