@@ -9,5 +9,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        viewModel.ErrorOccurred += report => new ErrorDialog(report.Operation, report.Details, report.LogFilePath) { Owner = this }.ShowDialog();
     }
 }

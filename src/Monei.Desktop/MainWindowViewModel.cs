@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Monei.Core;
 using Monei.Core.Entities;
+using Monei.Core.Diagnostics;
 using Monei.Core.Repositories;
 
 namespace Monei.Desktop;
@@ -12,6 +13,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IRegistryEntryRepository registryEntries;
     private readonly IRepository<Category, int> categories;
     private readonly IRepository<Subcategory, int> subcategories;
+    private readonly FileErrorLogger errorLogger;
+
+    // Raised after a Load or Save failure is logged, so the window can show the details.
+    public event Action<ErrorReport>? ErrorOccurred;
 
     private IReadOnlyList<Subcategory> allSubcategories = [];
 
@@ -65,11 +70,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         IRegistryEntryRepository registryEntries,
         IRepository<Category, int> categories,
-        IRepository<Subcategory, int> subcategories)
+        IRepository<Subcategory, int> subcategories,
+        FileErrorLogger errorLogger)
     {
         this.registryEntries = registryEntries;
         this.categories = categories;
         this.subcategories = subcategories;
+        this.errorLogger = errorLogger;
 
         // First screen: show the current month without waiting for a click.
         _ = LoadAsync();
@@ -113,7 +120,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to load entries: {ex.Message}";
+            ReportError("Load entries", ex);
+            StatusText = "Failed to load entries. See details.";
         }
         finally
         {
@@ -183,12 +191,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to save entry: {ex.Message}";
+            ReportError("Save entry", ex);
+            StatusText = "Failed to save entry. See details.";
         }
         finally
         {
             IsSaving = false;
         }
+    }
+
+    private void ReportError(string operation, Exception exception)
+    {
+        var logFilePath = errorLogger.LogError(operation, exception);
+        ErrorOccurred?.Invoke(new ErrorReport(operation, exception.ToString(), logFilePath));
     }
 
     [RelayCommand]

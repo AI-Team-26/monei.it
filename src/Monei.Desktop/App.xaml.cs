@@ -9,6 +9,7 @@ using Monei.Core.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Monei.Core.Data;
 using Monei.Core.Entities;
+using Monei.Core.Diagnostics;
 using Monei.Core.Repositories;
 
 namespace Monei.Desktop;
@@ -51,6 +52,7 @@ public partial class App : Application
         services.AddTransient<IRegistryEntryRepository, RegistryEntryRepository>();
         services.AddTransient<IRepository<Category, int>, CategoryRepository>();
         services.AddTransient<IRepository<Subcategory, int>, SubcategoryRepository>();
+        services.AddSingleton(FileErrorLogger.CreateDefault());
         services.AddTransient<MainWindow>();
         services.AddTransient<MainWindowViewModel>();
     }
@@ -62,6 +64,22 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        var errorLogger = _host.Services.GetRequiredService<FileErrorLogger>();
+        errorLogger.LogStartup(Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "1.0.0");
+        DispatcherUnhandledException += (_, args) =>
+        {
+            var logFilePath = errorLogger.LogError("Unhandled exception", args.Exception);
+            args.Handled = true;
+            new ErrorDialog("Unhandled exception", args.Exception.ToString(), logFilePath).ShowDialog();
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+            {
+                errorLogger.LogError("Unhandled exception", ex);
+            }
+        };
+
         await _host.StartAsync();
 
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
