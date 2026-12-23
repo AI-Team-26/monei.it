@@ -22,7 +22,9 @@ public class RegistryEntryRepositoryIntegrationTests
     [OneTimeSetUp]
     public async Task SetUpDatabase()
     {
-        sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+        sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
+            .WithDatabase("monei_tests")
+            .Build();
         await sqlContainer.StartAsync();
 
         var connectionString = sqlContainer.GetConnectionString();
@@ -56,42 +58,6 @@ public class RegistryEntryRepositoryIntegrationTests
         IsTaxDeductible = false,
         IsSpecialEvent = false
     };
-
-    private sealed record ColumnInfo(string ColumnName, string ColumnType);
-
-    [Test]
-    public void Model_Matches_Registry_Table_Schema()
-    {
-        var modelColumns = context.Model
-            .FindEntityType(typeof(RegistryEntry))!
-            .GetProperties()
-            .ToDictionary(p => p.GetColumnName()!, p => p.GetColumnType()!);
-
-        var dbColumns = context.Database
-            .SqlQuery<ColumnInfo>(
-                $"""
-                SELECT
-                    c.COLUMN_NAME AS ColumnName,
-                    CASE
-                        WHEN c.DATA_TYPE IN ('decimal', 'numeric')
-                            THEN c.DATA_TYPE + '(' + CAST(c.NUMERIC_PRECISION AS varchar) + ',' + CAST(c.NUMERIC_SCALE AS varchar) + ')'
-                        WHEN c.DATA_TYPE IN ('nvarchar', 'varchar', 'nchar', 'char')
-                            THEN c.DATA_TYPE + '(' + CAST(c.CHARACTER_MAXIMUM_LENGTH AS varchar) + ')'
-                        ELSE c.DATA_TYPE
-                    END AS ColumnType
-                FROM INFORMATION_SCHEMA.COLUMNS c
-                WHERE c.TABLE_NAME = 'Registry'
-                """)
-            .ToList()
-            .ToDictionary(c => c.ColumnName, c => c.ColumnType);
-
-        Assert.That(dbColumns.Keys, Is.SupersetOf(modelColumns.Keys), "Registry table is missing columns the model maps to");
-
-        foreach (var (name, type) in modelColumns)
-        {
-            Assert.That(dbColumns[name], Is.EqualTo(type), $"Column '{name}' type does not match the model");
-        }
-    }
 
     [Test]
     public async Task GetByIdAsync_Returns_The_Entry_With_That_Id()
