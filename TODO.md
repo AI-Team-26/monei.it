@@ -2,6 +2,20 @@
 
 ## Backlog
 
+- Feature 33 [urgent] - Add a diagnostic system.
+  1. Log exceptions to a local file
+     - Example location: %LocalAppData%\Monei\logs\monei-YYYYMMDD.log or near the .exe
+     - Log the full exception (ex.ToString()), including stack trace and inner exception.
+     - Do not log private entry values such as amount or note.
+
+  2. Show the real error to the user
+     - Keep the status bar short.
+     - When Save fails, open a modal error dialog containing the full exception text (expandable if too big).
+       Show also a link to the log file position.
+     - The user can copy that text from the dialog or the log file and send it back.
+
+  3. Apply the same handling to Load failures, because the same problem exists there.
+
 - Bug 32 - On an error the status bar shows "Failed to save... See inner exception for details."
   But there is no way to see the inner exception.
 - Bug 31 - "Save" for the new entry fails
