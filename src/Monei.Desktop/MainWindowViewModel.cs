@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Monei.Core;
+using Monei.Core.Diagnostics;
 using Monei.Core.Entities;
 using Monei.Core.Repositories;
 
@@ -12,6 +14,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IRegistryEntryRepository registryEntries;
     private readonly IRepository<Category, int> categories;
     private readonly IRepository<Subcategory, int> subcategories;
+    private readonly AppLogger logger;
 
     private IReadOnlyList<Subcategory> allSubcategories = [];
 
@@ -65,11 +68,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         IRegistryEntryRepository registryEntries,
         IRepository<Category, int> categories,
-        IRepository<Subcategory, int> subcategories)
+        IRepository<Subcategory, int> subcategories,
+        AppLogger logger)
     {
         this.registryEntries = registryEntries;
         this.categories = categories;
         this.subcategories = subcategories;
+        this.logger = logger;
 
         // First screen: show the current month without waiting for a click.
         _ = LoadAsync();
@@ -113,7 +118,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to load entries: {ex.Message}";
+            logger.WriteError("Load entries", ex);
+            ShowErrorDialog("Failed to load entries", ex);
+            StatusText = "Failed to load entries. See details.";
         }
         finally
         {
@@ -183,7 +190,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to save entry: {ex.Message}";
+            logger.WriteError("Save entry", ex);
+            ShowErrorDialog("Failed to save entry", ex);
+            StatusText = "Failed to save entry. See details.";
         }
         finally
         {
@@ -195,5 +204,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void CancelEntry()
     {
         IsEditorVisible = false;
+    }
+
+    private void ShowErrorDialog(string message, Exception ex)
+    {
+        var dialog = new ErrorDialog(message, ex.ToString(), logger);
+        dialog.Owner = Application.Current.MainWindow;
+        dialog.ShowDialog();
     }
 }
