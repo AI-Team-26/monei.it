@@ -31,7 +31,6 @@
 - Bug 30 - Status bar test cannot copied easily (is not possible to select it)
 - Feature 23 [feat/23_registry_add_edit] Modal Create/Update window for registry entries, opening on click of a grid row: create and update through `RegistryEntryRepository`, with category/subcategory selection and basic validation (amount, date, operation type); delete lives in the same form. Operations are immediate and the grid refreshes with the same search afterwards.
 - Feature 27 [feat/27_info_panel] Replace the status bar with a prominent information/error panel or modal dialog so load failures (for example database errors) are easy to see and act on.
-- Feature 28 [feat/28_window_icon] Add the Monei logo/icon to the main window and application executable.
 - Feature 30 [feat/30_testcontainers] Use `Testcontainers.MsSql` to start and dispose one temporary SQL Server container per integration-test fixture.
   Create the schema independently, remove the `MONEI_TEST_SQL_CONNECTION_STRING` dependency, and run the tests in the Ubuntu GitHub workflow.
 - Feature 24 [paused] [docs/24_login_requirements] Write down the decisions needed before Feature 21: how a flagged user enters with no stored password, minimum password rules, who saves the new password, and how verification runs off the UI thread. No code yet.
