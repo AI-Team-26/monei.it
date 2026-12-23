@@ -1,11 +1,13 @@
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Monei.Core.Configuration;
+using Monei.Core.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Monei.Core.Data;
 using Monei.Core.Entities;
@@ -16,11 +18,33 @@ namespace Monei.Desktop;
 public partial class App : Application
 {
     private readonly IHost _host;
+    private readonly IErrorLogger errorLogger;
 
     public App()
     {
         _host = CreateHostBuilder().Build();
         ConfigureServices(_host.Services);
+        errorLogger = _host.Services.GetRequiredService<IErrorLogger>();
+
+        // Log crashes that would otherwise disappear with the process.
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        // Show the crash text so the user can copy it; the log file keeps a copy either way.
+        var logPath = errorLogger.LogFailure("Unhandled UI exception", e.Exception);
+        e.Handled = true;
+        new ErrorDialog(new OperationFailure("Unhandled UI exception", e.Exception, logPath)).ShowDialog();
+    }
+
+    private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.IsTerminating && e.ExceptionObject is Exception ex)
+        {
+            errorLogger.LogFailure("Fatal unhandled exception", ex);
+        }
     }
 
     private static IHostBuilder CreateHostBuilder()
@@ -51,6 +75,8 @@ public partial class App : Application
         services.AddTransient<IRegistryEntryRepository, RegistryEntryRepository>();
         services.AddTransient<IRepository<Category, int>, CategoryRepository>();
         services.AddTransient<IRepository<Subcategory, int>, SubcategoryRepository>();
+        services.AddSingleton<IErrorLogger>(_ => new FileErrorLogger());
+
         services.AddTransient<MainWindow>();
         services.AddTransient<MainWindowViewModel>();
     }
@@ -62,6 +88,8 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        errorLogger.LogStartup();
+
         await _host.StartAsync();
 
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();

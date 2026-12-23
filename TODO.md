@@ -2,29 +2,6 @@
 
 ## Backlog
 
-- Feature 33 [urgent] [feat/33_diagnostics] - Add local error diagnostics so failed Load/Save operations can be reported (supports investigating Bugs 31 and 32).
-     1. Log errors to `%LocalAppData%\Monei\logs`.
-        - Use rolling logs instead of deleting the old log at startup.
-        - Suggested limits: one file per day, maximum 1 MB per file, keep three files.
-        - At startup, record application version, .NET runtime, and operating system.
-        - For each failure, record the operation (`Load entries` or `Save entry`) and the full exception from `ex.ToString()`, including stack trace and inner exception.
-        - Do not record private entry values such as amount or note.
-
-     2. Show the real error in a modal dialog when Load or Save fails.
-        - Keep the status bar message short.
-        - Display the full exception text in a read-only, scrollable multi-line box.
-        - Provide a Copy button.
-        - Show the current log file path and an Open folder action.
-
-     3. Also catch and log unhandled application exceptions so crashes are not lost.
-
-     Verification:
-     - Force a Load failure and a Save failure; both show the detailed modal dialog.
-     - The newest log file contains the full exception, including the inner exception.
-     - Restarting the app does not erase the previous session's error.
-     - Repeated errors cannot grow the retained logs beyond the configured limit.
-     - Solution builds and existing tests pass.
-
 - Bug 32 - On an error the status bar shows "Failed to save... See inner exception for details."
   But there is no way to see the inner exception.
 - Bug 31 - "Save" for the new entry fails
@@ -40,6 +17,7 @@
   Run VerifyPassword off the UI thread (~1 s per hash at current parameters) and add minimum password rules.
 
 ## Done
+- Feature 33 [feat/33_local_error_diagnostics] Rolling error logs under %LocalAppData%\Monei\logs (one file per day, 1 MB cap, keep three), a modal dialog with the full exception plus Copy/Open-folder on Load/Save failures, and logging of unhandled crashes.
 - Feature 29 [feat/29_predefined_ranges] Quick-range buttons under the date pickers (Current month, Current year, Previous year, Last year, Last 5 years); each sets the dates and reloads. Ranges come from `DateRange.For`.
 - Feature 26 [feat/26_repository_base] `RepositoryBase<TEntity, TKey>` holds the shared CRUD operations; `CategoryRepository`, `SubcategoryRepository` and `RegistryEntryRepository` are thin subclasses.
 - Feature 25 [feat/25_dbcontext_factory] Replaced the transient `MoneiDbContext` registration with `AddDbContextFactory`; each repository method now creates and disposes a fresh context through `IDbContextFactory<MoneiDbContext>`.
