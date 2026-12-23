@@ -4,55 +4,44 @@ using Monei.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Testcontainers.MsSql;
 
 namespace Monei.Core.Tests;
 
-// Runs against the real local SQL Server from docker-compose.yml (database "monei"),
-// so the EF model is checked against the actual schema.
-// Skips gracefully when the server or the database is not available.
+// Starts a temporary SQL Server container, creates the schema from the EF model,
+// then runs repository tests against it. The container is disposed after all tests finish.
 public class RegistryEntryRepositoryIntegrationTests
 {
-    private const string DefaultConnectionString =
-        "Server=127.0.0.1,1433;Database=monei;User Id=sa;Password=monei-Local-Password-1;TrustServerCertificate=True";
-
     private const string NoteMarker = "__monei_test__";
 
+    private MsSqlContainer sqlContainer = null!;
     private IDbContextFactory<MoneiDbContext> factory = null!;
     private ServiceProvider provider = null!;
     private MoneiDbContext context = null!;
 
     [OneTimeSetUp]
-    public void SetUpDatabase()
+    public async Task SetUpDatabase()
     {
-        var connectionString = Environment.GetEnvironmentVariable("MONEI_TEST_SQL_CONNECTION_STRING") ?? DefaultConnectionString;
+        sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+        await sqlContainer.StartAsync();
+
+        var connectionString = sqlContainer.GetConnectionString();
         var services = new ServiceCollection();
         services.AddDbContextFactory<MoneiDbContext>(options => options.UseSqlServer(connectionString));
         provider = services.BuildServiceProvider();
         factory = provider.GetRequiredService<IDbContextFactory<MoneiDbContext>>();
         context = factory.CreateDbContext();
 
-        try
-        {
-            context.Database.GetDbConnection();
-            var registryExists = context.Database
-                .SqlQuery<int>($"SELECT CASE WHEN EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Registry') THEN 1 ELSE 0 END AS Value")
-                .Single();
-            if (registryExists == 0)
-            {
-                Assert.Ignore("The 'monei' database has no 'Registry' table");
-            }
-        }
-        catch (Exception ex)
-        {
-            Assert.Ignore($"SQL Server is not reachable: {ex.Message}");
-        }
+        await context.Database.EnsureCreatedAsync();
     }
 
     [OneTimeTearDown]
-    public void TearDownDatabase()
+    public async Task TearDownDatabase()
     {
         context?.Dispose();
         provider?.Dispose();
+        if (sqlContainer != null)
+            await sqlContainer.DisposeAsync();
     }
 
     private static RegistryEntry NewEntry(DateTime date) => new()
