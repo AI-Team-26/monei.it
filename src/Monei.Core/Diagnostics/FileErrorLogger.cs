@@ -32,7 +32,11 @@ public sealed class FileErrorLogger : IErrorLogger
         Append($"STARTUP version={version} runtime={RuntimeInformation.FrameworkDescription} os={RuntimeInformation.OSDescription}");
     }
 
-    public void LogFailure(string operation, Exception error) => Append($"{operation} FAILED{Environment.NewLine}{error}");
+    public string LogFailure(string operation, Exception error)
+    {
+        Append($"{operation} FAILED{Environment.NewLine}{error}");
+        return CurrentFilePath;
+    }
 
     private void Append(string message)
     {

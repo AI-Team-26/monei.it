@@ -209,8 +209,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void ReportFailure(string operation, Exception ex)
     {
-        errorLogger.LogFailure(operation, ex);
+        var logPath = errorLogger.LogFailure(operation, ex);
         StatusText = $"Failed to {operation.ToLowerInvariant()}.";
-        OperationFailed?.Invoke(this, new OperationFailure(operation, ex, errorLogger.CurrentFilePath));
+        OperationFailed?.Invoke(this, new OperationFailure(operation, ex, logPath));
     }
 }
