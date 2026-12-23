@@ -28,6 +28,12 @@ the web app, the API and the mobile app are built on top of the same data.
 - **Packaging:** self-contained single-file `.exe`
 - **UI language:** English
 
+## Testing
+
+- Unit and integration tests run with **NUnit** (`tests/Monei.Core.Tests`). Integration tests spin up a fresh SQL Server per fixture with **TestContainers.MsSql**; schema comes from EF `EnsureCreated()`.
+- There are **no UI tests** for now. Desktop logic lives in the ViewModel and is covered there; driving real windows end-to-end adds cost (Windows-only runner, flaky waits) without much benefit yet.
+- If UI tests become necessary later, **FlaUI** (Microsoft UI Automation wrapper) is the candidate — it plugs into NUnit and needs stable `AutomationProperties.AutomationId` hooks added to XAML controls first.
+
 ## Database
 
 The database is **SQL Server**. The old website already keeps its data in SQL Server on the VPS,
