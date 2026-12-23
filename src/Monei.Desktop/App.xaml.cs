@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Monei.Core.Configuration;
+using Monei.Core.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Monei.Core.Data;
 using Monei.Core.Entities;
@@ -48,6 +49,7 @@ public partial class App : Application
         // short-lived context for each method through this factory.
         services.AddDbContextFactory<MoneiDbContext>(options => options.UseSqlServer(sqlServerSettings.ConnectionString));
 
+        services.AddSingleton<RollingFileLogger>();
         services.AddTransient<IRegistryEntryRepository, RegistryEntryRepository>();
         services.AddTransient<IRepository<Category, int>, CategoryRepository>();
         services.AddTransient<IRepository<Subcategory, int>, SubcategoryRepository>();
@@ -64,10 +66,32 @@ public partial class App : Application
     {
         await _host.StartAsync();
 
+        var logger = _host.Services.GetRequiredService<RollingFileLogger>();
+        logger.LogStartup();
+        HookUnhandledExceptions(logger);
+
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
         mainWindow.Show();
 
         base.OnStartup(e);
+    }
+
+    // Crashes must not be lost: record them in the rolling log and show the error dialog.
+    private void HookUnhandledExceptions(RollingFileLogger logger)
+    {
+        DispatcherUnhandledException += (_, eventArgs) =>
+        {
+            logger.LogError("Unhandled application exception", eventArgs.Exception);
+            new ErrorDialog(eventArgs.Exception.ToString(), logger.CurrentLogFilePath) { Owner = MainWindow }.ShowDialog();
+            eventArgs.Handled = true;
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, eventArgs) =>
+        {
+            var exception = eventArgs.ExceptionObject as Exception
+                ?? new Exception(eventArgs.ExceptionObject?.ToString() ?? "Unknown unhandled value.");
+            logger.LogError("Unhandled application exception", exception);
+        };
     }
 
     protected override async void OnExit(ExitEventArgs e)

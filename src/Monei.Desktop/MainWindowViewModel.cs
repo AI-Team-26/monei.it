@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Monei.Core;
+using Monei.Core.Diagnostics;
 using Monei.Core.Entities;
 using Monei.Core.Repositories;
 
@@ -12,6 +13,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IRegistryEntryRepository registryEntries;
     private readonly IRepository<Category, int> categories;
     private readonly IRepository<Subcategory, int> subcategories;
+    private readonly RollingFileLogger logger;
 
     private IReadOnlyList<Subcategory> allSubcategories = [];
 
@@ -62,14 +64,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string entryNote = string.Empty;
 
+    /// <summary>Raised when Load or Save fails; carries the full exception text for the error dialog.</summary>
+    public event Action<string>? ErrorOccurred;
+
     public MainWindowViewModel(
         IRegistryEntryRepository registryEntries,
         IRepository<Category, int> categories,
-        IRepository<Subcategory, int> subcategories)
+        IRepository<Subcategory, int> subcategories,
+        RollingFileLogger logger)
     {
         this.registryEntries = registryEntries;
         this.categories = categories;
         this.subcategories = subcategories;
+        this.logger = logger;
 
         // First screen: show the current month without waiting for a click.
         _ = LoadAsync();
@@ -113,7 +120,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to load entries: {ex.Message}";
+            logger.LogError("Load entries", ex);
+            StatusText = "Failed to load entries.";
+            ErrorOccurred?.Invoke(ex.ToString());
         }
         finally
         {
@@ -183,7 +192,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Failed to save entry: {ex.Message}";
+            logger.LogError("Save entry", ex);
+            StatusText = "Failed to save entry.";
+            ErrorOccurred?.Invoke(ex.ToString());
         }
         finally
         {
